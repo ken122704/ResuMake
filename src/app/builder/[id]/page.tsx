@@ -20,7 +20,7 @@ export default function ResumeBuilderPage() {
   const [isSaving, setIsSaving] = useState(false);
 
   const [title, setTitle] = useState("Untitled Resume");
-  const [personalDetails, setPersonalDetails] = useState({ fullName: "", email: "", phone: "", location: "" });
+  const [personalDetails, setPersonalDetails] = useState({ fullName: "", email: "", phone: "", location: "", profileLink: "", });
 
   const [experiences, setExperiences] = useState([
     { id: "1", company: "", position: "", startDate: "", endDate: "", description: "" }
@@ -247,6 +247,16 @@ const handleSave = async () => {
                         placeholder="Manila, Philippines" 
                       />
                     </div>
+                    <div className="mb-4">
+                      <label className="block text-sm font-medium text-slate-700 mb-1">Portfolio Link</label>
+                      <input
+                        type="text"
+                        placeholder="github.com/ken122704"
+                        value={personalDetails.profileLink || ""}
+                        onChange={(e) => setPersonalDetails({ ...personalDetails, profileLink: e.target.value })}
+                        className="w-full rounded-md border border-slate-300 p-2"
+                      />
+                    </div>
                   </div>
                 )}
                 
@@ -400,7 +410,7 @@ const handleSave = async () => {
               ">
               
               {/* Resume Header */}
-              <div className="text-center mb-10">
+               <div className="text-center mb-10">
                 <h1 className="text-2xl font-bold mb-1 text-slate-900">
                   {personalDetails.fullName || "Your Name"}
                 </h1>
@@ -411,6 +421,17 @@ const handleSave = async () => {
                   {personalDetails.phone && <span>{personalDetails.phone}</span>}
                   {(personalDetails.email || personalDetails.phone) && personalDetails.location && <span>•</span>}
                   {personalDetails.location && <span>{personalDetails.location}</span>}
+                  {(personalDetails.email || personalDetails.phone || personalDetails.location) && personalDetails.profileLink && <span>•</span>}
+                  {personalDetails.profileLink && (
+                  <a 
+                    href={personalDetails.profileLink.startsWith('http') ? personalDetails.profileLink : `https://${personalDetails.profileLink}`} 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="text-slate-900 font-medium hover:underline"
+                  >
+                    {personalDetails.profileLink.replace(/(^\w+:|^)\/\//, '')}
+                  </a>
+                )}
                 </div>
               </div>
 

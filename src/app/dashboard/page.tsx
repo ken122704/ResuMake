@@ -20,20 +20,26 @@ export default function DashboardPage() {
   const router = useRouter();
 
   useEffect(() => {
-    const checkUserAndFetchData = async () => {
-      // 1. Check if the user is logged in
-      const { data: { user } } = await supabase.auth.getUser();
-      
-      if (!user) {
-        // If no user is found, redirect back to login
+    const processLoginAndFetchData = async () => {
+      // 1. Force Supabase to check the URL and grab the session immediately
+      const { data: { session } } = await supabase.auth.getSession();
+
+      // 2. THE TOKEN ERASER: If the ugly token is in the URL, scrub it clean!
+      if (typeof window !== "undefined" && window.location.hash.includes("access_token")) {
+        // This instantly removes the #access_token string from the browser URL 
+        // without reloading the page, leaving you with a clean '/dashboard'
+        window.history.replaceState(null, "", window.location.pathname);
+      }
+
+      // 3. The Bouncer: If no session was found after checking, kick them out
+      if (!session) {
         router.push("/login");
         return;
       }
-      
-      setUserEmail(user.email);
 
-      // 2. Fetch their resumes from the database
-      // Thanks to Row Level Security (RLS), this safely only returns THEIR data
+      // 4. Success! We are logged in. Set the email and fetch their resumes.
+      setUserEmail(session.user.email);
+
       const { data, error } = await supabase
         .from("resumes")
         .select("*")
@@ -43,10 +49,22 @@ export default function DashboardPage() {
         setResumes(data);
       }
       
+      // Drop the loading screen
       setLoading(false);
     };
 
-    checkUserAndFetchData();
+    processLoginAndFetchData();
+
+    // 5. Watch for logouts in the background
+    const { data: authListener } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") {
+        router.push("/login");
+      }
+    });
+
+    return () => {
+      authListener.subscription.unsubscribe();
+    };
   }, [router]);
 
   const handleSignOut = async () => {
@@ -91,11 +109,13 @@ export default function DashboardPage() {
         {/* 1. Top Navigation Bar */}
         <div className="flex items-center justify-between pb-6 mb-8 border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center">
-            <img 
-              src="/logo-full.png" 
-              alt="ResuMake Logo" 
-              className="h-20 md:h-20 w-auto object-contain pointer-events-none select-none" 
-            />
+            <Link href="/" className="transition-opacity hover:opacity-80">
+              <img 
+                src="/logo-full.png" 
+                alt="ResuMake Logo" 
+                className="h-20 md:h-20 w-auto object-contain select-none cursor-pointer" 
+              />
+            </Link>
           </div>
           
           <Button variant="ghost" onClick={handleSignOut} className="text-slate-500 hover:text-slate-900 dark:hover:text-white">
