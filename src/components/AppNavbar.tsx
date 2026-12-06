@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Sparkles, LayoutGrid, LogOut, Plus } from "lucide-react";
+import { Sparkles, LayoutGrid, LogOut, Plus, Briefcase, UserCog, Compass } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -10,6 +10,9 @@ import { cn } from "@/lib/utils";
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Workspace", icon: LayoutGrid },
   { href: "/optimize", label: "AI Optimizer", icon: Sparkles },
+  { href: "/jobs", label: "Best Matches", icon: Compass },
+  { href: "/tracker", label: "Tracker", icon: Briefcase },
+  { href: "/profile", label: "Profile", icon: UserCog },
 ];
 
 export function AppNavbar() {

@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "ResuMake Copilot — ATS Tailor, Autofill & Tracker",
+  "version": "1.0.0",
+  "description": "Scan Best Match % on OnlineJobs.ph, JobStreet & Indeed, auto-tailor Harvard ATS resumes, autofill applications, and auto-log to ResuMake Tracker.",
+  "permissions": ["storage", "activeTab"],
+  "host_permissions": [
+    "http://localhost:3000/*",
+    "http://localhost:3001/*",
+    "https://*.vercel.app/*",
+    "https://*.onlinejobs.ph/*",
+    "https://*.jobstreet.com/*",
+    "https://*.indeed.com/*",
+    "https://*.greenhouse.io/*",
+    "https://*.lever.co/*",
+    "https://*.myworkdayjobs.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "ResuMake Copilot"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://localhost:3000/*",
+        "http://localhost:3001/*",
+        "https://*.vercel.app/*",
+        "https://*.onlinejobs.ph/*",
+        "https://*.jobstreet.com/*",
+        "https://*.indeed.com/*",
+        "https://*.greenhouse.io/*",
+        "https://*.lever.co/*",
+        "https://*.myworkdayjobs.com/*"
+      ],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

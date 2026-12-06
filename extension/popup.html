@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ResuMake Copilot</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>ResuMake Copilot</h1>
+        <span id="conn-badge" class="badge badge-off">Disconnected</span>
+      </div>
+
+      <p id="user-info" class="subtitle">Connect to your ResuMake account to begin.</p>
+
+      <div class="section">
+        <label for="api-url">ResuMake App URL</label>
+        <input id="api-url" type="url" placeholder="http://localhost:3000" />
+
+        <label for="token-input">Session Token (from Profile → Extension)</label>
+        <input id="token-input" type="password" placeholder="Paste session token..." />
+
+        <button id="save-btn" class="btn btn-primary">Save &amp; Connect</button>
+      </div>
+
+      <div class="section actions">
+        <button id="scan-btn" class="btn">Scan Active Page Matches</button>
+        <button id="autofill-btn" class="btn btn-primary">Tailor &amp; Autofill Active Job</button>
+        <button id="log-btn" class="btn">Log Active Page as Applied</button>
+      </div>
+
+      <div class="links">
+        <a id="link-jobs" href="#" target="_blank">Best Matches</a>
+        <a id="link-tracker" href="#" target="_blank">Tracker</a>
+        <a id="link-profile" href="#" target="_blank">Profile</a>
+      </div>
+
+      <div id="feedback" class="feedback"></div>
+    </div>
+    <script src="popup.js"></script>
+  </body>
+</html>

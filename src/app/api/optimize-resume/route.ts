@@ -1,11 +1,16 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedSupabase } from "@/lib/supabase-server";
+import { handleCorsPreflight, withCors } from "@/lib/cors";
 import {
   extractUploadForGemini,
   generateShareToken,
   optimizeResumeWithGemini,
   parseResumeWithGemini,
 } from "@/lib/resume-ai";
+
+export async function OPTIONS(req: Request) {
+  return handleCorsPreflight(req);
+}
 import {
   EMPTY_PERSONAL_DETAILS,
   type ResumeContent,
@@ -30,7 +35,7 @@ export async function POST(req: Request) {
   try {
     const { supabase, user } = await getAuthenticatedSupabase(req);
     if (!supabase || !user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return withCors(NextResponse.json({ error: "Unauthorized" }, { status: 401 }), req);
     }
 
     const contentType = req.headers.get("content-type") || "";
@@ -242,21 +247,24 @@ export async function POST(req: Request) {
       }
     }
 
-    return NextResponse.json({
-      originalResume,
-      tailoredResume: optimizedResume,
-      savedResume,
-      savedMasterRecord,
-      application,
-      atsFeedback,
-      extractedJob,
-      tailoredPitch,
-      sharePath: `/r/${shareToken}`,
-    });
+    return withCors(
+      NextResponse.json({
+        originalResume,
+        tailoredResume: optimizedResume,
+        savedResume,
+        savedMasterRecord,
+        application,
+        atsFeedback,
+        extractedJob,
+        tailoredPitch,
+        sharePath: `/r/${shareToken}`,
+      }),
+      req
+    );
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Failed to optimize resume.";
     console.error("Optimize Resume Error:", error);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return withCors(NextResponse.json({ error: message }, { status: 500 }), req);
   }
 }

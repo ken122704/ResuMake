@@ -425,8 +425,18 @@ function OptimizeWorkspace() {
                       <div>
                         <div className="flex items-center gap-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
                           <CheckCircle2 className="h-4 w-4" />
-                          Saved as new tailored copy
-                          {result.application ? " · Auto-added to Tracker" : ""}
+                          <span>Saved as new tailored copy</span>
+                          {result.application && (
+                            <>
+                              <span>·</span>
+                              <Link
+                                href="/tracker"
+                                className="underline hover:text-emerald-800 dark:hover:text-emerald-300"
+                              >
+                                View in Tracker
+                              </Link>
+                            </>
+                          )}
                         </div>
                         <h2 className="text-xl font-bold text-slate-900 dark:text-white mt-1">
                           {result.extractedJob.role} — {result.extractedJob.company}

@@ -31,37 +31,70 @@ export default function DashboardPage() {
   };
 
   useEffect(() => {
-    const processLoginAndFetchData = async () => {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
+    let active = true;
 
+    const finishLogin = async (email: string | undefined) => {
+      if (!active) return;
       if (
         typeof window !== "undefined" &&
         window.location.hash.includes("access_token")
       ) {
         window.history.replaceState(null, "", window.location.pathname);
       }
+      setUserEmail(email);
+      await fetchResumes();
+      if (active) setLoading(false);
+    };
 
-      if (!session) {
-        router.push("/login");
+    const hasOAuthCallbackInUrl =
+      typeof window !== "undefined" &&
+      (window.location.hash.includes("access_token") ||
+        window.location.search.includes("code="));
+
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      async (event, session) => {
+        if (event === "SIGNED_OUT") {
+          router.push("/login");
+          return;
+        }
+        if (session && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
+          await finishLogin(session.user.email);
+        }
+      }
+    );
+
+    const processLoginAndFetchData = async () => {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (session) {
+        await finishLogin(session.user.email);
         return;
       }
 
-      setUserEmail(session.user.email);
-      await fetchResumes();
-      setLoading(false);
+      // If an OAuth token/code is in the URL, wait briefly for Supabase to finish exchanging it
+      if (hasOAuthCallbackInUrl) {
+        setTimeout(async () => {
+          const {
+            data: { session: delayedSession },
+          } = await supabase.auth.getSession();
+          if (delayedSession) {
+            await finishLogin(delayedSession.user.email);
+          } else if (active) {
+            router.push("/login");
+          }
+        }, 1500);
+        return;
+      }
+
+      router.push("/login");
     };
 
     processLoginAndFetchData();
 
-    const { data: authListener } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") {
-        router.push("/login");
-      }
-    });
-
     return () => {
+      active = false;
       authListener.subscription.unsubscribe();
     };
   }, [router]);
