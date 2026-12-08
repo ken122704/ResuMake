@@ -26,6 +26,7 @@ export default function ResumeBuilderPage() {
   const resumeId = params.id as string;
 
   const [step, setStep] = useState(1);
+  const [mobileView, setMobileView] = useState<"form" | "preview">("form");
   const [loading, setLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -261,43 +262,53 @@ export default function ResumeBuilderPage() {
   }
 
   return (
-    <main className="h-screen max-h-screen overflow-hidden bg-slate-50 dark:bg-slate-950 flex flex-col">
-      <div className="flex-1 w-full max-w-[1600px] mx-auto px-4 md:px-12 py-6 flex flex-col gap-6 overflow-hidden">
+    <main className="min-h-screen lg:h-screen lg:max-h-screen lg:overflow-hidden bg-slate-50 dark:bg-slate-950 flex flex-col">
+      <div className="flex-1 w-full max-w-[1600px] mx-auto px-3 sm:px-4 md:px-10 py-4 sm:py-6 flex flex-col gap-4 sm:gap-6 lg:overflow-hidden">
         {/* Top Header & Save Bar */}
-        <div className="shrink-0 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-4 rounded-lg shadow-sm border dark:bg-slate-900 dark:border-slate-800 print:hidden">
-          <div className="flex items-center gap-3 w-full sm:w-auto">
+        <div className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 sm:p-4 rounded-lg shadow-sm border dark:bg-slate-900 dark:border-slate-800 print:hidden">
+          <div className="flex items-center gap-2 w-full sm:w-auto min-w-0">
             <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="max-w-xs font-semibold text-lg border-transparent hover:border-slate-200 focus:border-blue-500"
+              className="w-full sm:max-w-xs font-semibold text-base sm:text-lg border-transparent hover:border-slate-200 focus:border-blue-500"
               placeholder="Resume Title"
             />
             {saveFeedback && (
-              <span className="text-xs font-medium text-emerald-600">{saveFeedback}</span>
+              <span className="shrink-0 text-xs font-medium text-emerald-600">
+                {saveFeedback}
+              </span>
             )}
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={() => router.push("/dashboard")}>
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex-1 sm:flex-none"
+              onClick={() => router.push("/dashboard")}
+            >
               Back
             </Button>
             <Button
-              className="bg-blue-600 text-white hover:bg-blue-700"
+              size="sm"
+              className="flex-1 sm:flex-none bg-blue-600 text-white hover:bg-blue-700"
               onClick={handleSave}
               disabled={isSaving}
             >
-              {isSaving ? "Saving..." : "Save Resume"}
+              {isSaving ? "Saving..." : "Save"}
             </Button>
             <Button
+              size="sm"
               variant="secondary"
+              className="flex-1 sm:flex-none"
               onClick={handleDownloadPdf}
               disabled={isExporting}
             >
               <Download className="mr-1.5 h-4 w-4" />
-              {isExporting ? "Exporting..." : "Export ATS PDF"}
+              {isExporting ? "Exporting..." : "ATS PDF"}
             </Button>
             <Button
               variant="outline"
-              size="icon"
+              size="icon-sm"
               onClick={() => window.print()}
               title="Print Resume"
               aria-label="Print Resume"
@@ -307,10 +318,40 @@ export default function ResumeBuilderPage() {
           </div>
         </div>
 
+        {/* Mobile View Switcher (< lg) */}
+        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-slate-200/80 dark:bg-slate-800 lg:hidden print:hidden">
+          <button
+            type="button"
+            onClick={() => setMobileView("form")}
+            className={`rounded-md py-2 text-sm font-medium transition-colors ${
+              mobileView === "form"
+                ? "bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white"
+                : "text-slate-600 dark:text-slate-400"
+            }`}
+          >
+            Edit Form (Step {step}/4)
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileView("preview")}
+            className={`rounded-md py-2 text-sm font-medium transition-colors ${
+              mobileView === "preview"
+                ? "bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white"
+                : "text-slate-600 dark:text-slate-400"
+            }`}
+          >
+            Live Preview
+          </button>
+        </div>
+
         {/* Split Grid */}
-        <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-8 overflow-hidden min-h-0">
+        <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 lg:overflow-hidden min-h-0">
           {/* LEFT COLUMN: The Form */}
-          <div className="h-full overflow-y-auto pb-32 pr-2 custom-scrollbar print:hidden">
+          <div
+            className={`${
+              mobileView === "form" ? "block" : "hidden"
+            } lg:block lg:h-full lg:overflow-y-auto pb-12 lg:pb-32 lg:pr-2 custom-scrollbar print:hidden`}
+          >
             <Card>
               <CardHeader className="flex flex-row items-center justify-between border-b pb-4">
                 <CardTitle>
@@ -681,7 +722,11 @@ export default function ResumeBuilderPage() {
           </div>
 
           {/* RIGHT COLUMN: Pure-Black Harvard ATS Live Preview */}
-          <div className="h-full overflow-y-auto overflow-x-auto pb-32 w-full flex justify-center items-start print:pb-0 print:block print:overflow-visible custom-scrollbar">
+          <div
+            className={`${
+              mobileView === "preview" ? "flex" : "hidden"
+            } lg:flex lg:h-full lg:overflow-y-auto overflow-x-auto pb-12 lg:pb-32 w-full justify-center items-start print:pb-0 print:block print:overflow-visible custom-scrollbar`}
+          >
             <ResumePreview
               personalDetails={personalDetails}
               experiences={experiences}

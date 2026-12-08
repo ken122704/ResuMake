@@ -266,32 +266,32 @@ export default function JobsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6 md:p-8 dark:bg-slate-950">
-      <div className="max-w-[1440px] mx-auto space-y-6">
+    <main className="min-h-screen bg-slate-50 p-4 sm:p-6 md:p-8 dark:bg-slate-950">
+      <div className="max-w-[1440px] mx-auto space-y-5 sm:space-y-6">
         <AppNavbar />
 
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-2.5">
-              <Compass className="h-7 w-7 text-blue-600" />
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-2.5">
+              <Compass className="h-6 w-6 sm:h-7 sm:w-7 text-blue-600 shrink-0" />
               Best-Match Jobs
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 mt-1">
               AI-ranked jobs matched against your Master Resume &amp; skills — synced from
               live job APIs and your OnlineJobs.ph / JobStreet / Indeed Chrome Copilot.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
             <Input
               value={syncQuery}
               onChange={(e) => setSyncQuery(e.target.value)}
               placeholder="Optional role keyword (e.g. React, VA)"
-              className="w-60 bg-white dark:bg-slate-900"
+              className="w-full sm:w-60 bg-white dark:bg-slate-900"
             />
             <Button
-              className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5"
+              className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white gap-1.5"
               onClick={handleSyncJobs}
               disabled={isSyncing}
             >
@@ -386,9 +386,9 @@ export default function JobsPage() {
         )}
 
         {/* Filter Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
-          <div className="flex flex-wrap items-center gap-2 flex-1">
-            <div className="relative min-w-[200px] flex-1 max-w-sm">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 flex-1">
+            <div className="relative w-full sm:min-w-[200px] sm:flex-1 sm:max-w-sm">
               <Search className="h-4 w-4 text-slate-400 absolute left-2.5 top-2" />
               <Input
                 value={search}
@@ -398,32 +398,34 @@ export default function JobsPage() {
               />
             </div>
 
-            <select
-              value={sourceFilter}
-              onChange={(e) => setSourceFilter(e.target.value)}
-              className="h-8 rounded-lg border border-input bg-background px-2.5 text-sm"
-            >
-              <option value="all">All Sources</option>
-              {Object.entries(SOURCE_LABELS).map(([k, label]) => (
-                <option key={k} value={k}>
-                  {label}
-                </option>
-              ))}
-            </select>
+            <div className="grid grid-cols-2 sm:flex gap-2">
+              <select
+                value={sourceFilter}
+                onChange={(e) => setSourceFilter(e.target.value)}
+                className="h-8 w-full sm:w-auto rounded-lg border border-input bg-background px-2.5 text-sm"
+              >
+                <option value="all">All Sources</option>
+                {Object.entries(SOURCE_LABELS).map(([k, label]) => (
+                  <option key={k} value={k}>
+                    {label}
+                  </option>
+                ))}
+              </select>
 
-            <select
-              value={minScore}
-              onChange={(e) => setMinScore(Number(e.target.value))}
-              className="h-8 rounded-lg border border-input bg-background px-2.5 text-sm"
-            >
-              <option value={0}>Any Match %</option>
-              <option value={60}>60%+ Match</option>
-              <option value={75}>75%+ Match</option>
-              <option value={85}>85%+ Match</option>
-            </select>
+              <select
+                value={minScore}
+                onChange={(e) => setMinScore(Number(e.target.value))}
+                className="h-8 w-full sm:w-auto rounded-lg border border-input bg-background px-2.5 text-sm"
+              >
+                <option value={0}>Any Match %</option>
+                <option value={60}>60%+ Match</option>
+                <option value={75}>75%+ Match</option>
+                <option value={85}>85%+ Match</option>
+              </select>
+            </div>
           </div>
 
-          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
+          <div className="grid grid-cols-4 sm:flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg w-full md:w-auto">
             {(["active", "saved", "applied", "dismissed"] as const).map((tab) => (
               <Button
                 key={tab}

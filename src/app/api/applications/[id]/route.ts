@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedSupabase } from "@/lib/supabase-server";
+import { autoPushApplicationToSheet } from "@/lib/sheets-sync";
 import type { ApplicationStatus } from "@/types/resume";
 
 const VALID_STATUSES: ApplicationStatus[] = [
@@ -96,6 +97,12 @@ export async function PATCH(
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
+
+    void autoPushApplicationToSheet({
+      supabase,
+      userId: user.id,
+      application: data,
+    });
 
     return NextResponse.json({ application: data });
   } catch (error) {

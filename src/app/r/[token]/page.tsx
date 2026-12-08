@@ -101,12 +101,12 @@ export default function SharedResumePage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 py-8 px-4 print:bg-white print:p-0">
-      <div className="max-w-[210mm] mx-auto mb-4 flex items-center justify-between print:hidden">
-        <div className="text-sm font-medium text-slate-600">
+    <main className="min-h-screen bg-slate-100 py-4 sm:py-8 px-3 sm:px-4 print:bg-white print:p-0">
+      <div className="max-w-[210mm] mx-auto mb-4 flex flex-wrap items-center justify-between gap-2 print:hidden">
+        <div className="text-sm font-medium text-slate-600 truncate">
           {resume.personalDetails.fullName || resume.title}
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button size="sm" onClick={handleDownload} disabled={isExporting}>
             <Download className="mr-1.5 h-4 w-4" />
             {isExporting ? "Exporting..." : "Download ATS PDF"}

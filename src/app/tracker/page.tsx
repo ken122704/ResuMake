@@ -7,8 +7,10 @@ import {
   Briefcase,
   Download,
   ExternalLink,
+  FileSpreadsheet,
   FileText,
   Kanban,
+  Pencil,
   Plus,
   Search,
   Sparkles,
@@ -16,9 +18,10 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { getAuthHeaders, supabase } from "@/lib/supabase";
+import { authFetch, getAuthHeaders, supabase } from "@/lib/supabase";
 import { downloadResumePdf } from "@/lib/pdf-export";
 import { AppNavbar } from "@/components/AppNavbar";
+import { SheetsSyncPanel } from "@/components/SheetsSyncPanel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -116,10 +119,25 @@ export default function TrackerPage() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
 
   const [showAddForm, setShowAddForm] = useState(false);
+  const [showSheetsPanel, setShowSheetsPanel] = useState(false);
+  const [sheetsConnected, setSheetsConnected] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [exportingResumeId, setExportingResumeId] = useState<string | null>(null);
   const [editingNotesId, setEditingNotesId] = useState<string | null>(null);
   const [notesDraft, setNotesDraft] = useState("");
+
+  // Edit application modal state
+  const [editingApp, setEditingApp] = useState<ApplicationWithResume | null>(null);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [editCompany, setEditCompany] = useState("");
+  const [editRole, setEditRole] = useState("");
+  const [editPlatform, setEditPlatform] = useState("");
+  const [editJobUrl, setEditJobUrl] = useState("");
+  const [editSalary, setEditSalary] = useState("");
+  const [editStatus, setEditStatus] = useState<ApplicationStatus>("applied");
+  const [editResumeId, setEditResumeId] = useState("");
+  const [editAppliedDate, setEditAppliedDate] = useState("");
+  const [editNotes, setEditNotes] = useState("");
 
   // New application form state
   const [newCompany, setNewCompany] = useState("");
@@ -194,6 +212,7 @@ export default function TrackerPage() {
     const applied = applications.filter((a) => a.status === "applied").length;
     const interview = applications.filter((a) => a.status === "interview").length;
     const offer = applications.filter((a) => a.status === "offer").length;
+    const rejected = applications.filter((a) => a.status === "rejected").length;
     const scored = applications.filter((a) => typeof a.ats_score === "number");
     const avgAts =
       scored.length > 0
@@ -201,7 +220,7 @@ export default function TrackerPage() {
             scored.reduce((sum, a) => sum + (a.ats_score || 0), 0) / scored.length
           )
         : null;
-    return { total, applied, interview, offer, avgAts };
+    return { total, applied, interview, offer, rejected, avgAts };
   }, [applications]);
 
   const handleStatusChange = async (id: string, nextStatus: ApplicationStatus) => {
@@ -263,6 +282,63 @@ export default function TrackerPage() {
       setEditingNotesId(null);
     } else {
       alert("Failed to save notes.");
+    }
+  };
+
+  const openEditModal = (app: ApplicationWithResume) => {
+    setEditingApp(app);
+    setEditCompany(app.company || "");
+    setEditRole(app.role || "");
+    setEditPlatform(app.platform || "Direct");
+    setEditJobUrl(app.job_url || "");
+    setEditSalary(app.salary_range || "");
+    setEditStatus(app.status);
+    setEditResumeId(app.resume_id || "");
+    setEditAppliedDate(
+      app.applied_at ? new Date(app.applied_at).toISOString().slice(0, 10) : ""
+    );
+    setEditNotes(app.notes || "");
+  };
+
+  const handleUpdateApplication = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingApp || !editCompany.trim() || !editRole.trim()) return;
+
+    setIsUpdating(true);
+    try {
+      const res = await authFetch(`/api/applications/${editingApp.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          company: editCompany.trim(),
+          role: editRole.trim(),
+          platform: editPlatform.trim() || "Direct",
+          job_url: editJobUrl.trim() || null,
+          salary_range: editSalary.trim() || null,
+          status: editStatus,
+          resume_id: editResumeId || null,
+          applied_at: editAppliedDate
+            ? new Date(`${editAppliedDate}T00:00:00.000Z`).toISOString()
+            : null,
+          notes: editNotes.trim() || null,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to update application.");
+      }
+
+      if (data.application) {
+        setApplications((prev) =>
+          prev.map((item) => (item.id === editingApp.id ? data.application : item))
+        );
+      }
+      setEditingApp(null);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Could not update application.");
+    } finally {
+      setIsUpdating(false);
     }
   };
 
@@ -372,32 +448,43 @@ export default function TrackerPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6 md:p-8 dark:bg-slate-950">
-      <div className="max-w-[1440px] mx-auto space-y-6">
+    <main className="min-h-screen bg-slate-50 p-4 sm:p-6 md:p-8 dark:bg-slate-950">
+      <div className="max-w-[1440px] mx-auto space-y-5 sm:space-y-6">
         <AppNavbar />
 
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-2.5">
-              <Briefcase className="h-7 w-7 text-blue-600" />
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-2.5">
+              <Briefcase className="h-6 w-6 sm:h-7 sm:w-7 text-blue-600 shrink-0" />
               Application Tracker
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 mt-1">
               Automatically populated whenever you optimize a resume or apply via the
               copilot.
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            <Link href="/optimize">
-              <Button variant="outline" className="gap-1.5">
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2 w-full md:w-auto">
+            <Button
+              variant="outline"
+              onClick={() => setShowSheetsPanel((prev) => !prev)}
+              className="w-full sm:w-auto gap-1.5"
+            >
+              <FileSpreadsheet className="h-4 w-4 text-emerald-600" />
+              Google Sheets Sync
+              {sheetsConnected && (
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              )}
+            </Button>
+            <Link href="/optimize" className="w-full sm:w-auto">
+              <Button variant="outline" className="w-full sm:w-auto gap-1.5">
                 <Sparkles className="h-4 w-4 text-blue-600" />
                 Optimize for New Job
               </Button>
             </Link>
             <Button
-              className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5"
+              className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white gap-1.5"
               onClick={() => setShowAddForm((prev) => !prev)}
             >
               {showAddForm ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
@@ -406,8 +493,16 @@ export default function TrackerPage() {
           </div>
         </div>
 
+        {/* Google Sheets 2-Way Sync Panel */}
+        {showSheetsPanel && (
+          <SheetsSyncPanel
+            onSynced={(apps) => setApplications(apps as ApplicationWithResume[])}
+            onStatusChange={setSheetsConnected}
+          />
+        )}
+
         {/* Summary Stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <Card size="sm">
             <CardContent className="pt-1">
               <div className="text-xs text-slate-500">Total Tracked</div>
@@ -438,7 +533,15 @@ export default function TrackerPage() {
               </div>
             </CardContent>
           </Card>
-          <Card size="sm" className="col-span-2 sm:col-span-1">
+          <Card size="sm">
+            <CardContent className="pt-1">
+              <div className="text-xs text-slate-500">Rejected</div>
+              <div className="text-2xl font-bold text-red-600 mt-0.5">
+                {stats.rejected}
+              </div>
+            </CardContent>
+          </Card>
+          <Card size="sm">
             <CardContent className="pt-1">
               <div className="text-xs text-slate-500">Avg ATS Score</div>
               <div className="text-2xl font-bold mt-0.5">
@@ -574,9 +677,9 @@ export default function TrackerPage() {
         )}
 
         {/* Filters & View Switcher */}
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
-          <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
-            <div className="relative flex-1 min-w-[200px] max-w-sm">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 flex-1">
+            <div className="relative w-full sm:flex-1 sm:min-w-[200px] sm:max-w-sm">
               <Search className="h-4 w-4 text-slate-400 absolute left-2.5 top-2" />
               <Input
                 value={search}
@@ -589,7 +692,7 @@ export default function TrackerPage() {
             <select
               value={platformFilter}
               onChange={(e) => setPlatformFilter(e.target.value)}
-              className="h-8 rounded-lg border border-input bg-background px-2.5 text-sm"
+              className="h-8 w-full sm:w-auto rounded-lg border border-input bg-background px-2.5 text-sm"
             >
               <option value="all">All Platforms</option>
               {platforms.map((p) => (
@@ -603,7 +706,7 @@ export default function TrackerPage() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="h-8 rounded-lg border border-input bg-background px-2.5 text-sm"
+                className="h-8 w-full sm:w-auto rounded-lg border border-input bg-background px-2.5 text-sm"
               >
                 <option value="all">All Statuses</option>
                 {(Object.keys(STATUS_META) as ApplicationStatus[]).map((st) => (
@@ -615,7 +718,7 @@ export default function TrackerPage() {
             )}
           </div>
 
-          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
+          <div className="grid grid-cols-2 sm:flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg w-full sm:w-auto">
             <Button
               size="xs"
               variant={viewMode === "kanban" ? "secondary" : "ghost"}
@@ -690,7 +793,7 @@ export default function TrackerPage() {
                     </span>
                   </div>
 
-                  <div className="space-y-2.5">
+                  <div className="space-y-2.5 max-h-[60vh] overflow-y-auto overscroll-contain pr-1">
                     {colItems.map((app) => (
                       <Card key={app.id} size="sm" className="gap-2">
                         <CardContent className="space-y-2 pt-0.5">
@@ -703,14 +806,24 @@ export default function TrackerPage() {
                                 {app.company}
                               </div>
                             </div>
-                            <button
-                              type="button"
-                              onClick={() => handleDelete(app.id)}
-                              className="text-slate-300 hover:text-red-500 p-0.5 shrink-0"
-                              title="Delete"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
+                            <div className="flex items-center gap-0.5 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => openEditModal(app)}
+                                className="text-slate-400 hover:text-blue-600 p-0.5"
+                                title="Edit Application"
+                              >
+                                <Pencil className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDelete(app.id)}
+                                className="text-slate-300 hover:text-red-500 p-0.5"
+                                title="Delete"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
                           </div>
 
                           <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
@@ -840,10 +953,10 @@ export default function TrackerPage() {
           </div>
         ) : (
           /* TABLE VIEW */
-          <Card>
-            <CardContent className="p-0 overflow-x-auto">
-              <table className="w-full text-sm text-left">
-                <thead className="bg-slate-50 dark:bg-slate-900 border-b text-xs uppercase text-slate-500">
+          <Card className="py-0 overflow-hidden">
+            <CardContent className="p-0 max-h-[60vh] overflow-y-auto overflow-x-auto overscroll-contain">
+              <table className="w-full min-w-[720px] text-sm text-left">
+                <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-slate-900 border-b text-xs uppercase text-slate-500 shadow-[0_1px_0_0_rgba(226,232,240,1)] dark:shadow-[0_1px_0_0_rgba(30,41,59,1)]">
                   <tr>
                     <th className="py-3 px-4">Role & Company</th>
                     <th className="py-3 px-3">Platform</th>
@@ -936,6 +1049,14 @@ export default function TrackerPage() {
                       </td>
                       <td className="py-3 px-4 text-right">
                         <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(app)}
+                            className="p-1.5 text-slate-500 hover:text-blue-600"
+                            title="Edit Application"
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </button>
                           {app.job_url && (
                             <a
                               href={app.job_url}
@@ -965,6 +1086,147 @@ export default function TrackerPage() {
           </Card>
         )}
       </div>
+
+      {/* Edit Application Modal */}
+      {editingApp && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={() => !isUpdating && setEditingApp(null)}
+        >
+          <Card
+            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <CardHeader className="flex flex-row items-center justify-between border-b">
+              <CardTitle>Edit Application</CardTitle>
+              <button
+                type="button"
+                onClick={() => setEditingApp(null)}
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1"
+                aria-label="Close"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </CardHeader>
+            <CardContent className="pt-4">
+              <form
+                onSubmit={handleUpdateApplication}
+                className="grid grid-cols-1 md:grid-cols-2 gap-4"
+              >
+                <div className="space-y-1.5">
+                  <Label>Company *</Label>
+                  <Input
+                    required
+                    value={editCompany}
+                    onChange={(e) => setEditCompany(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Role *</Label>
+                  <Input
+                    required
+                    value={editRole}
+                    onChange={(e) => setEditRole(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Platform</Label>
+                  <Input
+                    value={editPlatform}
+                    onChange={(e) => setEditPlatform(e.target.value)}
+                    placeholder="OnlineJobs.ph, JobStreet, Indeed..."
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Status</Label>
+                  <select
+                    value={editStatus}
+                    onChange={(e) =>
+                      setEditStatus(e.target.value as ApplicationStatus)
+                    }
+                    className="w-full h-8 rounded-lg border border-input bg-background px-2.5 text-sm"
+                  >
+                    {(Object.keys(STATUS_META) as ApplicationStatus[]).map((st) => (
+                      <option key={st} value={st}>
+                        {STATUS_META[st].label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Salary Range</Label>
+                  <Input
+                    value={editSalary}
+                    onChange={(e) => setEditSalary(e.target.value)}
+                    placeholder="$1,500/mo or PHP 70k"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Date Applied</Label>
+                  <Input
+                    type="date"
+                    value={editAppliedDate}
+                    onChange={(e) => setEditAppliedDate(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1.5 md:col-span-2">
+                  <Label>Job URL</Label>
+                  <Input
+                    type="url"
+                    value={editJobUrl}
+                    onChange={(e) => setEditJobUrl(e.target.value)}
+                    placeholder="https://..."
+                  />
+                </div>
+                <div className="space-y-1.5 md:col-span-2">
+                  <Label>Linked Resume</Label>
+                  <select
+                    value={editResumeId}
+                    onChange={(e) => setEditResumeId(e.target.value)}
+                    className="w-full h-8 rounded-lg border border-input bg-background px-2.5 text-sm"
+                  >
+                    <option value="">None</option>
+                    {resumes.map((r) => (
+                      <option key={r.resume_id} value={r.resume_id}>
+                        {r.title || "Untitled Resume"}
+                        {typeof r.ats_score === "number"
+                          ? ` (ATS ${r.ats_score}%)`
+                          : ""}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-1.5 md:col-span-2">
+                  <Label>Notes</Label>
+                  <Textarea
+                    value={editNotes}
+                    onChange={(e) => setEditNotes(e.target.value)}
+                    placeholder="Recruiter name, interview date, follow-up reminder..."
+                    className="min-h-20"
+                  />
+                </div>
+                <div className="md:col-span-2 flex justify-end gap-2 pt-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setEditingApp(null)}
+                    disabled={isUpdating}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    className="bg-blue-600 hover:bg-blue-700 text-white"
+                    disabled={isUpdating}
+                  >
+                    {isUpdating ? "Saving..." : "Save Changes"}
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
+      )}
     </main>
   );
 }

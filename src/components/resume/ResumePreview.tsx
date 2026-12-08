@@ -80,10 +80,10 @@ export function ResumePreview({
     <div
       id={id}
       className={cn(
-        "relative w-full max-w-[210mm] min-h-[297mm] overflow-visible",
-        "bg-white text-black px-[14mm] py-[12mm] shadow-lg ring-1 ring-slate-200",
-        "font-['Times_New_Roman',Times,Georgia,serif] text-[10.5pt] leading-[1.35]",
-        "print:h-[297mm] print:max-h-[297mm] print:overflow-hidden print:shadow-none print:ring-0 print:m-0 print:break-inside-avoid exact-print",
+        "relative w-full max-w-[210mm] min-h-0 sm:min-h-[297mm] overflow-visible break-words",
+        "bg-white text-black px-4 py-6 sm:px-[14mm] sm:py-[12mm] shadow-lg ring-1 ring-slate-200",
+        "font-['Times_New_Roman',Times,Georgia,serif] text-[10pt] sm:text-[10.5pt] leading-[1.35]",
+        "print:h-[297mm] print:max-h-[297mm] print:min-h-[297mm] print:px-[14mm] print:py-[12mm] print:text-[10.5pt] print:overflow-hidden print:shadow-none print:ring-0 print:m-0 print:break-inside-avoid exact-print",
         className
       )}
       style={{ color: "#000000" }}
@@ -128,7 +128,7 @@ export function ResumePreview({
 
                   return (
                     <div key={exp.id}>
-                      <div className="flex justify-between items-baseline gap-4 font-bold text-black">
+                      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-0.5 sm:gap-4 font-bold text-black">
                         <span>{exp.position}</span>
                         {dateRange && (
                           <span className="shrink-0 font-normal text-[10pt] text-black">
@@ -172,7 +172,7 @@ export function ResumePreview({
 
                   return (
                     <div key={proj.id}>
-                      <div className="flex justify-between items-baseline gap-4 text-black">
+                      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-0.5 sm:gap-4 text-black">
                         <div>
                           <span className="font-bold text-black">{proj.name}</span>
                           {proj.technologies.trim() && (
@@ -187,7 +187,7 @@ export function ResumePreview({
                             href={normalizeHref(proj.link)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="shrink-0 text-[9.5pt] font-normal text-black hover:underline"
+                            className="shrink-0 text-[9.5pt] font-normal text-black hover:underline break-all sm:break-normal"
                           >
                             {formatDisplayUrl(proj.link)}
                           </a>
@@ -223,7 +223,7 @@ export function ResumePreview({
 
                   return (
                     <div key={edu.id}>
-                      <div className="flex justify-between items-baseline gap-4 font-bold text-black">
+                      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-0.5 sm:gap-4 font-bold text-black">
                         <span>{edu.school}</span>
                         {dateRange && (
                           <span className="shrink-0 font-normal text-[10pt] text-black">

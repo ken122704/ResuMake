@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getAuthenticatedSupabase } from "@/lib/supabase-server";
 import { handleCorsPreflight, withCors } from "@/lib/cors";
 import { detectPlatformFromUrl } from "@/lib/resume-ai";
+import { autoPushApplicationToSheet } from "@/lib/sheets-sync";
 import type { ApplicationStatus } from "@/types/resume";
 
 export async function OPTIONS(req: Request) {
@@ -129,6 +130,12 @@ export async function POST(req: Request) {
           return NextResponse.json({ error: updateError.message }, { status: 500 });
         }
 
+        void autoPushApplicationToSheet({
+          supabase,
+          userId: user.id,
+          application: updated,
+        });
+
         return withCors(
           NextResponse.json({ application: updated, deduplicated: true }),
           req
@@ -165,6 +172,12 @@ export async function POST(req: Request) {
       console.error("Insert application error:", error);
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
+
+    void autoPushApplicationToSheet({
+      supabase,
+      userId: user.id,
+      application: data,
+    });
 
     return withCors(NextResponse.json({ application: data }, { status: 201 }), req);
   } catch (error) {

@@ -7,6 +7,7 @@ import {
   optimizeResumeWithGemini,
   parseResumeWithGemini,
 } from "@/lib/resume-ai";
+import { autoPushApplicationToSheet } from "@/lib/sheets-sync";
 
 export async function OPTIONS(req: Request) {
   return handleCorsPreflight(req);
@@ -245,6 +246,14 @@ export async function POST(req: Request) {
       } else {
         application = insertedApp;
       }
+    }
+
+    if (application) {
+      void autoPushApplicationToSheet({
+        supabase,
+        userId: user.id,
+        application,
+      });
     }
 
     return withCors(

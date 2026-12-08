@@ -2,8 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL as string;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY as string;
+const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").trim();
+const supabaseAnonKey = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "").trim();
 
 export interface AuthenticatedContext {
   supabase: SupabaseClient | null;
@@ -41,6 +41,10 @@ export async function getAuthenticatedSupabase(
 
       if (!error && user) {
         return { supabase: client, user };
+      }
+
+      if (error) {
+        console.warn("Supabase Bearer token verification failed:", error.message);
       }
     }
   }

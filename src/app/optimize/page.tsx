@@ -220,16 +220,16 @@ function OptimizeWorkspace() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6 md:p-8 dark:bg-slate-950">
+    <main className="min-h-screen bg-slate-50 p-4 sm:p-6 md:p-8 dark:bg-slate-950">
       <div className="max-w-[1440px] mx-auto">
         <AppNavbar />
 
         <div className="mb-6">
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-2.5">
-            <Sparkles className="h-7 w-7 text-blue-600" />
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-2.5">
+            <Sparkles className="h-6 w-6 sm:h-7 sm:w-7 text-blue-600 shrink-0" />
             Auto-Optimize Resume for a Job
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 mt-1">
             Upload your resume (PDF/DOCX) or pick your Master Resume, paste the job
             description, and ResuMake will create a new tailored pure-black Harvard ATS
             copy + OnlineJobs pitch + tracker entry.
@@ -530,8 +530,8 @@ function OptimizeWorkspace() {
                     )}
 
                     {/* Action Bar */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t">
-                      <div className="flex gap-1.5">
+                    <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 pt-3 border-t">
+                      <div className="flex flex-wrap gap-1.5">
                         <Button
                           size="sm"
                           variant={activeTab === "preview" ? "secondary" : "ghost"}
@@ -558,18 +558,21 @@ function OptimizeWorkspace() {
                         </Button>
                       </div>
 
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <Button
                           size="sm"
-                          className="bg-blue-600 hover:bg-blue-700 text-white"
+                          className="flex-1 sm:flex-none bg-blue-600 hover:bg-blue-700 text-white"
                           onClick={handleDownloadPdf}
                           disabled={isExporting}
                         >
                           <Download className="mr-1.5 h-4 w-4" />
                           {isExporting ? "Exporting..." : "Download ATS PDF"}
                         </Button>
-                        <Link href={`/builder/${result.savedResume.resume_id}`}>
-                          <Button size="sm" variant="outline">
+                        <Link
+                          href={`/builder/${result.savedResume.resume_id}`}
+                          className="flex-1 sm:flex-none"
+                        >
+                          <Button size="sm" variant="outline" className="w-full">
                             Edit in Builder
                             <ArrowRight className="ml-1.5 h-4 w-4" />
                           </Button>

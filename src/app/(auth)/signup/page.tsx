@@ -50,7 +50,7 @@ export default function SignUpPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 p-4 dark:bg-slate-950">
+    <main className="relative flex min-h-screen items-center justify-center bg-slate-50 px-4 pt-16 pb-8 dark:bg-slate-950">
       <div className="absolute left-4 top-4 md:left-8 md:top-8">
         <Link 
           href="/" 
@@ -61,11 +61,12 @@ export default function SignUpPage() {
         </Link>
       </div>
       <Card className="w-full max-w-md">
-        <div className="flex items-center justify-center w-full px-4 mt-8">
+        <div className="flex items-center justify-center w-full px-4 mt-4 sm:mt-6">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img 
             src="/logo-full.png" 
             alt="ResuMake Logo" 
-            className="h-20 md:h-24 w-auto max-w-full object-contain" 
+            className="h-16 sm:h-20 md:h-24 w-auto max-w-full object-contain" 
           />
         </div>
         <CardHeader className="space-y-1 text-center">

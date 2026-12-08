@@ -142,6 +142,10 @@ export interface UserProfileRecord {
   github_url: string | null;
   portfolio_url: string | null;
   custom_qa: CustomQAItem[];
+  sheets_webhook_url?: string | null;
+  sheets_secret?: string | null;
+  sheets_auto_sync?: boolean;
+  sheets_last_synced_at?: string | null;
   updated_at?: string;
 }
 

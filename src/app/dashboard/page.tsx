@@ -192,22 +192,22 @@ export default function DashboardPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6 md:p-8 dark:bg-slate-950">
-      <div className="w-full max-w-[1440px] mx-auto space-y-8">
+    <main className="min-h-screen bg-slate-50 p-4 sm:p-6 md:p-8 dark:bg-slate-950">
+      <div className="w-full max-w-[1440px] mx-auto space-y-6 sm:space-y-8">
         <AppNavbar />
 
         {/* Page Title & Quick Actions */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
+          <div className="min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
               My Workspace
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 mt-1 truncate">
               Welcome back, {userEmail}
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex flex-col sm:flex-row flex-wrap gap-2.5 w-full md:w-auto">
             <input
               ref={fileInputRef}
               type="file"
@@ -219,13 +219,13 @@ export default function DashboardPage() {
               variant="outline"
               onClick={() => fileInputRef.current?.click()}
               disabled={isUploadingMaster}
-              className="gap-1.5"
+              className="w-full sm:w-auto gap-1.5"
             >
               <FileUp className="h-4 w-4" />
               {isUploadingMaster ? "Parsing Resume..." : "Upload Master Resume"}
             </Button>
-            <Link href="/optimize">
-              <Button className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5">
+            <Link href="/optimize" className="w-full sm:w-auto">
+              <Button className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white gap-1.5">
                 <Sparkles className="h-4 w-4" />
                 Optimize for a Job
               </Button>
@@ -237,7 +237,7 @@ export default function DashboardPage() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {/* Create Blank Resume Card */}
             <Link href="/builder/new">
-              <Card className="flex h-[220px] cursor-pointer flex-col items-center justify-center border-dashed border-2 hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-slate-900 transition-colors">
+              <Card className="flex min-h-[180px] sm:min-h-[220px] h-full cursor-pointer flex-col items-center justify-center border-dashed border-2 hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-slate-900 transition-colors">
                 <CardContent className="flex flex-col items-center justify-center space-y-2 pt-6">
                   <div className="rounded-full bg-blue-100 p-3 dark:bg-blue-900">
                     <Plus className="h-6 w-6 text-blue-600 dark:text-blue-400" />
@@ -252,7 +252,7 @@ export default function DashboardPage() {
             {resumes.map((resume) => (
               <Card
                 key={resume.resume_id}
-                className="flex h-[220px] flex-col justify-between group"
+                className="flex min-h-[200px] sm:min-h-[220px] flex-col justify-between group"
               >
                 <CardHeader className="space-y-2 pb-2">
                   <div className="flex items-start justify-between gap-2">

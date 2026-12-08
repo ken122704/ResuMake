@@ -226,17 +226,17 @@ export default function ProfilePage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 p-6 md:p-8 dark:bg-slate-950">
-      <div className="max-w-4xl mx-auto space-y-6">
+    <main className="min-h-screen bg-slate-50 p-4 sm:p-6 md:p-8 dark:bg-slate-950">
+      <div className="max-w-4xl mx-auto space-y-5 sm:space-y-6">
         <AppNavbar />
 
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-2.5">
-              <UserCog className="h-7 w-7 text-blue-600" />
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-2.5">
+              <UserCog className="h-6 w-6 sm:h-7 sm:w-7 text-blue-600 shrink-0" />
               Profile & Autofill Q&A
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 mt-1">
               Powers automated best-match job scoring and 1-click autofill across
               OnlineJobs.ph, JobStreet, and Indeed.
             </p>
@@ -273,7 +273,7 @@ export default function ProfilePage() {
                 {resumes.slice(0, 8).map((r) => (
                   <div
                     key={r.resume_id}
-                    className="flex items-center justify-between rounded-lg border px-3 py-2 bg-white dark:bg-slate-950"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-lg border px-3 py-2 bg-white dark:bg-slate-950"
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <Star
@@ -503,7 +503,7 @@ export default function ProfilePage() {
               </li>
               <li>
                 Click <strong>Load unpacked</strong> and select the{" "}
-                <code className="text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">d:\resumake\extension</code> folder.
+                <code className="text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded break-all">d:\resumake\extension</code> folder.
               </li>
               <li>
                 Click <strong>Connect Extension</strong> below (or copy your token into the extension popup).
